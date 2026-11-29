@@ -1,0 +1,151 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "EYRA user profile, localization, theme, and privacy preferences",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "language": { "type": "string", "enum": ["en", "hi"] },
+        "themeMode": { "type": "string", "enum": ["dark", "light", "system"] },
+        "aiAutoAnalyze": { "type": "boolean" },
+        "monitoringPaused": { "type": "boolean" },
+        "onboardingComplete": { "type": "boolean" },
+        "digestHour": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["userId", "displayName", "email", "language", "themeMode", "aiAutoAnalyze", "monitoringPaused", "onboardingComplete", "digestHour", "createdAt", "updatedAt"]
+    },
+    "ConnectedApp": {
+      "title": "ConnectedApp",
+      "description": "Per-application integration and monitoring configuration",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "appName": { "type": "string" },
+        "packageName": { "type": "string" },
+        "integrationMethod": { "type": "string", "enum": ["notification_listener", "oauth_api", "calendar_provider", "unsupported"] },
+        "status": { "type": "string", "enum": ["connected", "needs_permission", "not_configured", "disabled"] },
+        "enabled": { "type": "boolean" },
+        "lastSyncIso": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "appName", "packageName", "integrationMethod", "status", "enabled", "createdAt", "updatedAt"]
+    },
+    "IntelligenceMessage": {
+      "title": "IntelligenceMessage",
+      "description": "Normalized communication message and AI intelligence analysis",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "source": { "type": "string", "enum": ["whatsapp", "gmail", "sms", "instagram", "other"] },
+        "sender": { "type": "string" },
+        "messageContent": { "type": "string" },
+        "receivedAtIso": { "type": "string" },
+        "category": { "type": "string", "enum": ["academic", "professional", "personal", "financial", "opportunity", "urgent", "general", "spam"] },
+        "importance": { "type": "string", "enum": ["high", "medium", "low"] },
+        "urgency": { "type": "string", "enum": ["high", "medium", "low"] },
+        "processed": { "type": "boolean" },
+        "archived": { "type": "boolean" },
+        "starred": { "type": "boolean" },
+        "personalNote": { "type": "string" },
+        "aiSummary": { "type": "string" },
+        "extractedTasks": { "type": "array" },
+        "extractedDeadlineIso": { "type": "string" },
+        "deadlineType": { "type": "string", "enum": ["explicit", "suggested", "hypothetical", "historical", "uncertain", "none"] },
+        "requiresReminder": { "type": "boolean" },
+        "aiConfidence": { "type": "number" },
+        "dismissedSuggestion": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "source", "sender", "messageContent", "receivedAtIso", "category", "importance", "urgency", "processed", "archived", "starred", "extractedTasks", "deadlineType", "requiresReminder", "aiConfidence", "dismissedSuggestion", "createdAt", "updatedAt"]
+    },
+    "SmartReminder": {
+      "title": "SmartReminder",
+      "description": "User-approved or AI-suggested smart reminder",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "messageId": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "category": { "type": "string", "enum": ["academic", "professional", "personal", "financial", "health", "general"] },
+        "priority": { "type": "string", "enum": ["high", "medium", "low"] },
+        "dueAtMillis": { "type": "integer" },
+        "dueAtIso": { "type": "string" },
+        "recurrence": { "type": "string", "enum": ["none", "daily", "weekly", "monthly"] },
+        "status": { "type": "string", "enum": ["suggested", "upcoming", "completed", "snoozed", "dismissed"] },
+        "aiGenerated": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "category", "priority", "dueAtMillis", "dueAtIso", "recurrence", "status", "aiGenerated", "createdAt", "updatedAt"]
+    },
+    "OpportunityItem": {
+      "title": "OpportunityItem",
+      "description": "Detected opportunity such as hackathon, internship, scholarship, or event",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "sourceMessageId": { "type": "string" },
+        "title": { "type": "string" },
+        "organization": { "type": "string" },
+        "description": { "type": "string" },
+        "opportunityType": { "type": "string", "enum": ["hackathon", "internship", "scholarship", "job", "competition", "workshop", "event", "business"] },
+        "deadlineIso": { "type": "string" },
+        "eligibility": { "type": "string" },
+        "sourceApp": { "type": "string" },
+        "applicationLink": { "type": "string" },
+        "status": { "type": "string", "enum": ["new", "saved", "applied", "dismissed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "organization", "opportunityType", "sourceApp", "status", "createdAt", "updatedAt"]
+    },
+    "AssistantChatMessage": {
+      "title": "AssistantChatMessage",
+      "description": "Conversation history message with EYRA AI Assistant",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "role": { "type": "string", "enum": ["user", "assistant"] },
+        "content": { "type": "string" },
+        "referencedMessageIds": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "role", "content", "referencedMessageIds", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profile and EYRA privacy/theme/language preferences"
+    },
+    "/users/{userId}/connectedApps/{appId}": {
+      "schema": { "$ref": "#/entities/ConnectedApp" },
+      "description": "Connected communication sources and permission status"
+    },
+    "/users/{userId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/IntelligenceMessage" },
+      "description": "Normalized messages and AI analysis results"
+    },
+    "/users/{userId}/reminders/{reminderId}": {
+      "schema": { "$ref": "#/entities/SmartReminder" },
+      "description": "User-managed and AI-suggested reminders"
+    },
+    "/users/{userId}/opportunities/{opportunityId}": {
+      "schema": { "$ref": "#/entities/OpportunityItem" },
+      "description": "Detected opportunities extracted from communications"
+    },
+    "/users/{userId}/assistantMessages/{chatMsgId}": {
+      "schema": { "$ref": "#/entities/AssistantChatMessage" },
+      "description": "EYRA AI Assistant conversation history"
+    }
+  }
+}

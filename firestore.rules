@@ -1,0 +1,219 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId == userId &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             data.email is string && data.email.size() >= 3 && data.email.size() <= 120 &&
+             (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 500)) &&
+             data.language in ['en', 'hi'] &&
+             data.themeMode in ['dark', 'light', 'system'] &&
+             data.aiAutoAnalyze is bool &&
+             data.monitoringPaused is bool &&
+             data.onboardingComplete is bool &&
+             data.digestHour is int && data.digestHour >= 0 && data.digestHour <= 23 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidConnectedApp(data, userId) {
+      return data.userId == userId &&
+             data.appName is string && data.appName.size() >= 1 && data.appName.size() <= 60 &&
+             data.packageName is string && data.packageName.size() <= 120 &&
+             data.integrationMethod in ['notification_listener', 'oauth_api', 'calendar_provider', 'unsupported'] &&
+             data.status in ['connected', 'needs_permission', 'not_configured', 'disabled'] &&
+             data.enabled is bool &&
+             (!('lastSyncIso' in data) || (data.lastSyncIso is string && data.lastSyncIso.size() <= 40)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidIntelligenceMessage(data, userId) {
+      return data.userId == userId &&
+             data.source in ['whatsapp', 'gmail', 'sms', 'instagram', 'other'] &&
+             data.sender is string && data.sender.size() >= 1 && data.sender.size() <= 120 &&
+             data.messageContent is string && data.messageContent.size() >= 1 && data.messageContent.size() <= 4000 &&
+             data.receivedAtIso is string && data.receivedAtIso.size() >= 1 && data.receivedAtIso.size() <= 40 &&
+             data.category in ['academic', 'professional', 'personal', 'financial', 'opportunity', 'urgent', 'general', 'spam'] &&
+             data.importance in ['high', 'medium', 'low'] &&
+             data.urgency in ['high', 'medium', 'low'] &&
+             data.processed is bool &&
+             data.archived is bool &&
+             data.starred is bool &&
+             (!('personalNote' in data) || (data.personalNote is string && data.personalNote.size() <= 1000)) &&
+             (!('aiSummary' in data) || (data.aiSummary is string && data.aiSummary.size() <= 600)) &&
+             data.extractedTasks is list && data.extractedTasks.size() <= 10 &&
+             (data.extractedTasks.size() == 0 || data.extractedTasks[0] is string) &&
+             (!('extractedDeadlineIso' in data) || (data.extractedDeadlineIso is string && data.extractedDeadlineIso.size() <= 40)) &&
+             data.deadlineType in ['explicit', 'suggested', 'hypothetical', 'historical', 'uncertain', 'none'] &&
+             data.requiresReminder is bool &&
+             data.aiConfidence is number && data.aiConfidence >= 0.0 && data.aiConfidence <= 1.0 &&
+             data.dismissedSuggestion is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSmartReminder(data, userId) {
+      return data.userId == userId &&
+             (!('messageId' in data) || (data.messageId is string && data.messageId.size() <= 128)) &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+             (!('description' in data) || (data.description is string && data.description.size() <= 1000)) &&
+             data.category in ['academic', 'professional', 'personal', 'financial', 'health', 'general'] &&
+             data.priority in ['high', 'medium', 'low'] &&
+             data.dueAtMillis is int && data.dueAtMillis >= 0 &&
+             data.dueAtIso is string && data.dueAtIso.size() >= 1 && data.dueAtIso.size() <= 40 &&
+             data.recurrence in ['none', 'daily', 'weekly', 'monthly'] &&
+             data.status in ['suggested', 'upcoming', 'completed', 'snoozed', 'dismissed'] &&
+             data.aiGenerated is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidOpportunityItem(data, userId) {
+      return data.userId == userId &&
+             (!('sourceMessageId' in data) || (data.sourceMessageId is string && data.sourceMessageId.size() <= 128)) &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 180 &&
+             data.organization is string && data.organization.size() >= 1 && data.organization.size() <= 120 &&
+             (!('description' in data) || (data.description is string && data.description.size() <= 1500)) &&
+             data.opportunityType in ['hackathon', 'internship', 'scholarship', 'job', 'competition', 'workshop', 'event', 'business'] &&
+             (!('deadlineIso' in data) || (data.deadlineIso is string && data.deadlineIso.size() <= 40)) &&
+             (!('eligibility' in data) || (data.eligibility is string && data.eligibility.size() <= 500)) &&
+             data.sourceApp is string && data.sourceApp.size() >= 1 && data.sourceApp.size() <= 40 &&
+             (!('applicationLink' in data) || (data.applicationLink is string && data.applicationLink.size() <= 500)) &&
+             data.status in ['new', 'saved', 'applied', 'dismissed'] &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAssistantMessage(data, userId) {
+      return data.userId == userId &&
+             data.role in ['user', 'assistant'] &&
+             data.content is string && data.content.size() >= 1 && data.content.size() <= 8000 &&
+             data.referencedMessageIds is list && data.referencedMessageIds.size() <= 10 &&
+             (data.referencedMessageIds.size() == 0 || data.referencedMessageIds[0] is string) &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'email', 'language', 'themeMode', 'aiAutoAnalyze', 'monitoringPaused', 'onboardingComplete', 'digestHour', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'email', 'photoUrl', 'language', 'themeMode', 'aiAutoAnalyze', 'monitoringPaused', 'onboardingComplete', 'digestHour', 'createdAt', 'updatedAt']) &&
+                       isValidUserProfile(incoming(), userId);
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'photoUrl', 'language', 'themeMode', 'aiAutoAnalyze', 'monitoringPaused', 'onboardingComplete', 'digestHour', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /connectedApps/{appId} {
+        allow get: if isOwner(userId) && isValidId(appId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(appId) &&
+                         incoming().keys().hasAll(['userId', 'appName', 'packageName', 'integrationMethod', 'status', 'enabled', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'appName', 'packageName', 'integrationMethod', 'status', 'enabled', 'lastSyncIso', 'createdAt', 'updatedAt']) &&
+                         isValidConnectedApp(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(appId) &&
+                         isValidConnectedApp(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['appName', 'packageName', 'integrationMethod', 'status', 'enabled', 'lastSyncIso', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(appId);
+      }
+
+      match /messages/{messageId} {
+        allow get: if isOwner(userId) && isValidId(messageId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(messageId) &&
+                         incoming().keys().hasAll(['userId', 'source', 'sender', 'messageContent', 'receivedAtIso', 'category', 'importance', 'urgency', 'processed', 'archived', 'starred', 'extractedTasks', 'deadlineType', 'requiresReminder', 'aiConfidence', 'dismissedSuggestion', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'source', 'sender', 'messageContent', 'receivedAtIso', 'category', 'importance', 'urgency', 'processed', 'archived', 'starred', 'personalNote', 'aiSummary', 'extractedTasks', 'extractedDeadlineIso', 'deadlineType', 'requiresReminder', 'aiConfidence', 'dismissedSuggestion', 'createdAt', 'updatedAt']) &&
+                         isValidIntelligenceMessage(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(messageId) &&
+                         isValidIntelligenceMessage(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['category', 'importance', 'urgency', 'processed', 'archived', 'starred', 'personalNote', 'aiSummary', 'extractedTasks', 'extractedDeadlineIso', 'deadlineType', 'requiresReminder', 'aiConfidence', 'dismissedSuggestion', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(messageId);
+      }
+
+      match /reminders/{reminderId} {
+        allow get: if isOwner(userId) && isValidId(reminderId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(reminderId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'category', 'priority', 'dueAtMillis', 'dueAtIso', 'recurrence', 'status', 'aiGenerated', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'messageId', 'title', 'description', 'category', 'priority', 'dueAtMillis', 'dueAtIso', 'recurrence', 'status', 'aiGenerated', 'createdAt', 'updatedAt']) &&
+                         isValidSmartReminder(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(reminderId) &&
+                         isValidSmartReminder(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['messageId', 'title', 'description', 'category', 'priority', 'dueAtMillis', 'dueAtIso', 'recurrence', 'status', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(reminderId);
+      }
+
+      match /opportunities/{opportunityId} {
+        allow get: if isOwner(userId) && isValidId(opportunityId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(opportunityId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'organization', 'opportunityType', 'sourceApp', 'status', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'sourceMessageId', 'title', 'organization', 'description', 'opportunityType', 'deadlineIso', 'eligibility', 'sourceApp', 'applicationLink', 'status', 'createdAt', 'updatedAt']) &&
+                         isValidOpportunityItem(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(opportunityId) &&
+                         isValidOpportunityItem(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'organization', 'description', 'opportunityType', 'deadlineIso', 'eligibility', 'applicationLink', 'status', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(opportunityId);
+      }
+
+      match /assistantMessages/{chatMsgId} {
+        allow get: if isOwner(userId) && isValidId(chatMsgId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(chatMsgId) &&
+                         incoming().keys().hasAll(['userId', 'role', 'content', 'referencedMessageIds', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'role', 'content', 'referencedMessageIds', 'createdAt']) &&
+                         isValidAssistantMessage(incoming(), userId);
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(chatMsgId);
+      }
+    }
+  }
+}

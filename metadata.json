@@ -1,0 +1,6 @@
+{
+  "name": "EYRA",
+  "description": "Executive Intelligence and Reminder Assistant — AI-powered personal communication intelligence, deadline extraction, opportunity detection, and smart reminders.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
